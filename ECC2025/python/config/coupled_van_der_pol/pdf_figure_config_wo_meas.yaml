@@ -1,0 +1,28 @@
+subplot_shape: [1, 2]
+subplot_configs:
+- states: [0]
+  pdfs: ['gal', 'pf']
+  pos: [1, 1]
+- states: [0, 1]
+  pdfs: ['gal', 'pf']
+  pos: [1, 2]
+plot_attrs:
+  gal:
+    color: 'green'
+    zorder: 1
+    alpha: 0.7
+  pf:
+    color: 'red'
+    zorder: 0
+    alpha: 0.7
+figsize: [4, 4]
+save_pngs:
+  location: 'python/generated_data/coupled_van_der_pol_w_meas/time_plots/'
+  dpi: 200
+pdf_time_plots:
+  plot_names: ['gal', 'pf']
+  states:
+  - [0]
+  p_lims:
+  - [0, 0.4]
+  

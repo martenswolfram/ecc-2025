@@ -1,0 +1,8 @@
+x_ranges:
+- min: -5
+  max:  5
+  num: 100
+marginal_states_vec:
+- [0]
+dt: 0.1
+t_max: 30

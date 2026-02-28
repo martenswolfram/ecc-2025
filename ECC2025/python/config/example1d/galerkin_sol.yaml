@@ -1,0 +1,14 @@
+sol_stat:
+  method: "direct"
+# sol_stat: "least_squares_sparse"
+# sol_stat: "nearest_zero_eigenvalue"
+# sol_stat: "largest_eigenvalue_real"
+sol_dyn:
+  lin_integrate: "RK4"
+  internal_dt: 0.001
+  # adapt_p_0:
+  #   freq_factor: 100
+  #   sigma_factor: 1
+measurement_update:
+  method: "analytic"
+  # method: "numeric"

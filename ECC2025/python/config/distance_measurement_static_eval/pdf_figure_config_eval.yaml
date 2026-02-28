@@ -1,0 +1,62 @@
+subplot_shape: [1, 1]
+subplot_configs:
+# - states: [0]
+#   pdfs: ['gal', 'pf', 'df']
+#   pos: [1, 1]
+- states: [0, 1]
+  p_lim: [0, 0.1]
+  pdfs: ['gal_0', 'gal_1', 'gal_2', 'gal_3', 'pf_0', 'pf_1', 'pf_2', 'pf_3', 'df']
+  plot_type: "wireframe_occlusion"
+  azim: -45
+  elev: 30
+  # pdfs: ['pf']
+  pos: [1, 1]
+  linewidth: 0.5
+  particle_size_factor: 0.5
+  particle_color: [0.5, 0., 0.] 
+  zlabel: "$p(x_1, x_2)$"
+plot_attrs:
+  gal_0:
+    color: [0., 1, 0]
+    alpha: 0.5
+    linewidth: 0.5
+  gal_1:
+    color: [0., 0.75, 0]
+    alpha: 0.5
+    linewidth: 0.5
+  gal_2:
+    color: [0., 0.5, 0]
+    alpha: 0.5
+    linewidth: 0.5
+  gal_3:
+    color: [0., 0.25, 0]
+    alpha: 0.5
+    linewidth: 0.5
+  pf_0:
+    color: [1, 0., 0.]
+    alpha: 0.5
+    linewidth: 0.5
+  pf_1:
+    color: [0.75, 0., 0.]
+    alpha: 0.5
+    linewidth: 0.5
+  pf_2:
+    color: [0.5, 0., 0.]
+    alpha: 0.5
+    linewidth: 0.5
+  pf_3:
+    color: [0.25, 0., 0.]
+    alpha: 0.5
+    linewidth: 0.5
+  df:
+    color: 'blue'
+    alpha: 0.5
+    linewidth: 0.5
+    label: "$p^\\mathrm{ref}(x_1, x_2)$"
+figsize: [4, 4]
+# figsize: "fullscreen"
+# save_pngs:
+#   location: 'python/generated_data/distance_measurement_static_eval/pngs/'
+#   dpi: 200
+# save_pdfs:
+#   location: 'python/generated_data/distance_measurement_static_eval/pdfs/'

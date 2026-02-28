@@ -1,0 +1,447 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[letterpaper, 10 pt, conference]{sty/IEEEconf}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+\usepackage{graphicx} % for pdf, bitmapped graphics files
+\usepackage{makecell}
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+% \usepackage{amsthm} % for remark environment
+\usepackage{amsmath} % assumes amsmath package installed
+\usepackage{amssymb}  % assumes amsmath package installed
+\usepackage{bbm} % for indicator function
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{xcolor} % \textcolor
+
+\title{\LARGE \bf
+Bayesian Filtering using Galerkin-Methods\\
+for Nonlinear Prediction and Measurement Updates
+}
+
+
+\author{Wolfram Martens$^{1}$, Manon Kok$^{1}$ and Riccardo Ferrari$^{1}$% <-this % stops a space
+\thanks{This work has been partially supported by the EU Horizon program through the project TWAIN, grant id 101122194.}%
+\thanks{$^{1}$All authors are with Delft Center for Sys\-tems and Control, TU Delft, Faculty of Mechanical Engineering, The Netherlands
+        {\tt\small \{w.martens,m.kok-1,r.ferrari\}@tudelft.nl}}%
+}
+
+\newtheorem{remark}{Remark}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\definecolor{red}{RGB}{255, 100, 100}
+\definecolor{green}{RGB}{100, 200, 100}
+
+\begin{document}
+
+% \let\oldsection\section
+% \renewcommand{\section}[1]{
+%         {\oldsection{\colorbox{red}{#1}}}}
+% \let\oldsubsection\subsection
+% \renewcommand{\subsection}[1]{
+%         {\oldsubsection{\colorbox{green}{#1}}}}
+        
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+        This article addresses sequential Bayesian filtering for nonlinear and stochastic dynamical systems. We extend a Galerkin-approach that was previously used for the prediction of non-Gaussian probability density functions, to incorporate linear and non-linear measurement updates. The proposed method results in a linear pipeline of prediction and update steps, which are computed as sparse matrix operations on the finite-dimensional coefficient vector. The performance of our approach is demonstrated in numerical experiments for nonlinear dynamical 2D- and 4D-systems, using results of a standard particle filter as reference, both in terms of accuracy and computational expenses.  
+\end{abstract}
+
+% \section{OPEN QUESTIONS}
+% \begin{itemize}
+%         \item \textbf{``taylored''}: First, I used \textit{adaptive}, but the term is problematic because it may suggest more than what it is. There is no automatic adaptation. \textit{customized}?
+% \end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{INTRODUCTION}\label{sec:intro}
+In order to safely operate modern technical systems it is essential to maintain accurate and reliable estimates of the system state. Recursive tracking of probability distributions for systems with nonlinear dynamics and measurement models generally results in non-Gaussian posterior distributions and is referred to as \textit{nonlinear filtering} (NLF) \cite{BarShalom_2004,Chen2003,Sarka2013,Daum2011}. Example applications of NLF include, but are not limited to, autonomous driving \cite{Schwarting2018}, autonomous planetary exploration \cite{Schuster2019}, spacecraft navigation \cite{Boone2024}, positioning and tracking \cite{Gustafsson2002}, and automatic detection of faults and cyber-attacks \cite{Pan2018}.
+
+An important class of NLF approaches tracks parametric representations of the probability density function (pdf), most
+prominently its first- and second-order moments, as in the various nonlinear extensions of the Kalman Filter (KF). However, linearization and over-simplification due to the pdf parametrization can lead to inaccuracies and, in severe cases, filter inconsistency and divergence for nonlinear, non-Gaussian systems \cite{BarShalom_2004}. A fundamental non-parametric alternative for non-Gaussian pdfs and nonlinear systems is given by sequential Monte-Carlo methods \cite{Sarka2013}: Particle filters (PFs) are broadly applicable and represent the de-facto standard for nonlinear problems where KF extensions are insufficient. However, the point-wise representation of the pdf may lead to sample empoverishment and degeneracy \cite{Daum2011}.
+
+A key observation we make is that a wide range of stochastic dynamical systems can be modeled by diffusion processes (DPs), for which the pdf can be computed via the Fokker-Planck equation (FPE), a partial differential equation in the pdf \cite{Gardiner2004}. Solving the FPE, in combination with tractable measurement updates, hence represents a promising non-parametric alternative to the previously mentioned NLF techniques. Among the different numerical FPE solution techniques, Galerkin's method represents an elegant way of projecting the infinite-dimensional problem onto a finite-dimensional function space, and has been previously investigated for NLF, both for continuous \cite{Ahmed1997} and discrete measurement updates \cite{Gunther1997}. However, suffering from the well-known ``curse of dimensionality'', these methods have since seen only limited application in practice due to the comparably low admissible system dimensions, such as $D=1$ in \cite{Gunther1997} and $D=3$ in \cite{Ahmed1997}.
+
+To overcome these limitations we propose the use of a weighted-polynomial expansion, as introduced in \cite{vonWagner2000,Martens_nonlinear_dynamics_2012}, and exploit the sparsity and dimension-reduction techniques discussed in \cite{Martens2024}. For experimental validation, we consider a nonlinear mechanical system with two degrees of freedom, resulting in a 4D-system (which is considered high in this context \cite{Duffy2022}), and two variants of a 2D-localization problem with range measurements. We demonstrate the potential of FPE-based filters in scenarios where basic PF approaches are prone to suffer from particle degeneracy. Note that advanced PF methods exist to overcome these issues \cite{Doucet2001}, for which a comparative evaluation is beyond the scope of this paper.
+
+The rest of the paper is structured as follows. Section \ref{sec:mathematical_background} provides the mathematical background required for Section \ref{sec:approximate_solution}, which describes the prediction and measurement updates in the Galerkin-method. Both sections use 1D-systems for clarity, and the generalization to multivariate systems is provided in Section \ref{sec:multivar}. Section \ref{sec:results} discusses results from numerical experiments, and Section \ref{sec:summary_discussion} closes with a summary and discussion.
+
+\section{MATHEMATICAL BACKGROUND}\label{sec:mathematical_background}
+We formulate the problem of sequential Bayesian filtering for diffusion processes and stochastic measurement models, using a one-dimensional example for clarity.
+
+\textit{Notation:} Non-bold symbols $x$ are used for scalar expressions, and bold symbols for vectors (lower-case, $\boldsymbol{x}$) and matrices (upper-case, $\boldsymbol{X}$). Upper-case upright letters $\text{X}_t$ denote random variables, where $t$ indicates a time index for stochastic processes.
+
+\begin{definition}[1D-diffusion process]\label{def:dp_1d}
+        The stochastic differential equation in It\^o-form
+        \begin{align}
+                \text{d}\text{X}_t = f(\text{X}_t)\text{d}t + g(\text{X}_t)\text{d}\text{W}_t,\label{eq:1D_diffusion}
+        \end{align}
+        describes a 1D-diffusion process $\text{X}_t$ with time-invariant drift and diffusion terms $f(\cdot)$ and $g(\cdot)$, with $\text{d}\text{W}_t$ denoting the increment of a 1D-Wiener process. Unless stated otherwise, the diffusion process and measurement models are assumed time-invariant.
+\end{definition}
+
+\begin{definition}[1D-Fokker-Planck equation]\label{def:fpe_1d}
+        The joint pdf $p(t, x)$ of $\text{X}_t$ in \eqref{eq:1D_diffusion} is described by the 1D-FPE
+        \begin{align}
+                0 = \mathcal{L}^\text{FP}(p(t, x))\label{eq:1D_FPE},
+        \end{align}
+        where $\mathcal{L}^\text{FP}(\cdot) = \frac{\partial (\cdot)}{\partial t} + \frac{\partial}{\partial x}(f(x)\ \cdot) - \frac{\partial^2}{\partial x^2}(b(x)\ \cdot)$ denotes the Fokker-Planck operator with $b(x) = g(x)^2$ \cite{Gardiner2004}.
+\end{definition}
+
+\begin{definition}[1D-Measurement model]\label{def:meas_model_1d}
+        We assume noisy measurements
+        \begin{align}
+                \text{Z}_t = h(\text{X}_t) + j(\text{X}_t)\text{V}_t\label{eq:meas_model_1d}
+        \end{align}
+        at discrete times $t$, where $\text{V}_t$ denotes independent Gaussian noise. In practice, we require for a given measurement $z$ the likelihood $p(z|\text{X}_t=x)$ as a function of $x$, which we will write as $p(z|x)$ for brevity.
+\end{definition}
+
+Let us assume a dynamics model as in Def. \ref{def:dp_1d}, a measurement model as in Def. \ref{def:meas_model_1d}, an initial pdf $p^0(x)$ of the state variable $\text{X}_0$ at $t=0$ and a sequence of measurements $z_0, \cdots, z_k$ at $t_0 < \cdots < t_k$. In sequential Bayesian filtering we seek for the conditional pdf of $\text{X}_t$, $p(t, x| z_0, \cdots, z_k)$, for $t \ge t_k$, which can be computed recursively by means of a pdf \textit{prediction} and a \textit{measurement update} step:
+\begin{definition}[Pdf prediction]\label{def:pdf_prediction}
+        Given the pdf at time $t_{j-1}$, $p(t_{j-1}, x|z_0, \cdots, z_{j-1})$, the pdf at time $t_j$ is found by integrating \eqref{eq:1D_FPE} between $t_{j-1}$ and $t_j$.
+\end{definition}
+\begin{definition}[Pdf measurement update]\label{def:pdf_update}
+        Given the pdf at time $t_{j}$, $p(t_{j}, x|z_0, \cdots, z_{j-1})$ and a measurement $z_j$ at time $t_j$, the updated pdf is given by Bayes rule,
+        \begin{align}
+                p(t_j, x|z_0, \cdots, z_{j}) = \frac{p(t_j, x|z_0, \cdots, z_{j-1})p(z_j|x)}{p(z_j|z_0, \cdots, z_{j-1})}.\label{eq:bayes}
+        \end{align}
+        The denominator represents the \textit{marginal likelihood}, which is a normalization factor that does not depend on $x$ and is hence usually not required.
+\end{definition}
+
+\textit{Notation:} For simplicity, we will use the following shorthand notation for pdfs before (prior) and after (posterior) measurement updates,
+\begin{align}
+        \quad p^-(t_j, x) &:= p(t_j, x|z_0, \cdots, z_{j-1}) \quad \text{(Prior)}\\
+        \quad p^+(t_j, x) &:= p(t_j, x|z_0, \cdots, z_{j}) \quad \text{(Posterior)}.
+\end{align}
+
+\section{GALERKIN-METHOD}\label{sec:approximate_solution}
+In order to compute approximate solutions to the problem stated in Sec. \ref{sec:mathematical_background}, we first provide a brief review of the approach in \cite{Martens2024}, which is then extended by a Galerkin-solution for the measurement update according to Def. \ref{def:pdf_update}, using a 1D-system for clarity as in the previous section.
+
+\subsection{Finite-dimensional pdf approximation}
+We assume that $p(t,x)$ is an element of a Hilbert space $\mathcal{U}$ with complete basis $\mathcal{U}$, $\{u_n\}_{n = 0}^\infty$, such that
+\begin{align}
+        p(t, x) = \sum_{n = 0}^\infty c_n(t) u_n(x).
+\end{align}
+Given a subspace $\mathcal{U}_N$ of $\mathcal{U}$, referred to as \textit{trial space}, we search for finite-dimensional approximations of $p(t, x)$ \cite{Martens2024}
+\begin{align}
+        \tilde{p}(t, x) = \sum_{n=0}^Nc_n(t)u_n(x) = \boldsymbol{u}(x)^T\boldsymbol{c}(t) \approx p(t, x),\label{eq:approx_pdf}
+\end{align}
+where
+\begin{align}
+        \boldsymbol{u}(x): \mathbb{R} \rightarrow \mathbb{R}^{N + 1},\ \boldsymbol{u}(x)  = [u_0(x), \cdots, u_N(x)]^T
+\end{align}
+is the vector-notation of a basis $\{u_n\}_{n = 0}^N$ of $\mathcal{U}_N$.
+
+\subsection{Finite-dimensional test space}
+The key idea of Galerkin's method for pdf approximation is to find the linear coefficients $\boldsymbol{c}(t)$ in \eqref{eq:approx_pdf} such that the approximation error is orthogonal to a finite-dimensional \textit{test space} $\mathcal{V}_N$ with basis $\boldsymbol{v}(x)$. We specify the trial and test basis functions $\boldsymbol{u}(x)$ and $\boldsymbol{v}(x)$ to form a bi-orthogonal system,
+\begin{align}
+        \left<\boldsymbol{v}, \boldsymbol{u}^T\right>_{L_2} = \int \boldsymbol{v}(x) \boldsymbol{u}(x)^T \text{d}x = \boldsymbol{I},\label{eq:biorthogonal}
+\end{align}
+where $\boldsymbol{I}$ is the identity matrix, and $\left<\boldsymbol{v}, \boldsymbol{u}^T\right>_{L_2}$ and $\int \boldsymbol{v}(x) \boldsymbol{u}(x)^T \text{d}x$ are short-hand notations for an $(N + 1)\times (N + 1)$ matrix with element-wise evaluation of the $L_2$-inner product $\left<v_m, u_n\right>_{L_2}$.
+
+% In addition to the prediction step, the Galerkin-method is applied to find approximate representations of the initial pdf, and during measurement updates. We hence briefly inspect the Galerkin-method for the finite-dimensional approximation $\tilde{p}\in \mathcal{U}_N$ of a time-invariant pdf $p \in \mathcal{U}$,
+% \begin{align}
+%         \tilde{p}(x) = \boldsymbol{u}(x)^T\boldsymbol{c},
+% \end{align}
+% with constant $\boldsymbol{c}$. The Galerkin-method requires that the approximation error $e_{\tilde{p}}(x) = \tilde{p}(x) - p(x)$ be orthogonal to the test space $\mathcal{V}_N \subset \mathcal{V}$:
+% \begin{align}
+%         \boldsymbol{0} =\left<\boldsymbol{v}, e_{\tilde{p}}\right>_{L_2}& = \int \boldsymbol{v}(x) (\tilde{p}(x) - p(x)) \text{d}x\\
+%         \Rightarrow \boldsymbol{c} &= \int \boldsymbol{v}(x) p(x) \text{d}x,\label{eq:ti_pdf_c}
+% \end{align}
+% due to \eqref{eq:biorthogonal}.
+
+\subsection{Weighted polynomial trial and test space}
+$\boldsymbol{u}(x)$ and $\boldsymbol{v}(x)$ are chosen as weighted polynomials,
+\begin{align}
+        \boldsymbol{u}(x) = \boldsymbol{a}(x) p_0(x), \quad
+        \boldsymbol{v}(x) = \boldsymbol{a}(x) p_w(x),
+\end{align}
+where $\boldsymbol{a}(x) = [a_0(x), \cdots, a_N(x)]^T$ denotes a polynomial basis up to order $N$. The weighting functions $p_0(x)$ and $p_w(x)$, denoted \textit{trial} and \textit{test pdf}, are selected a priori for a given problem as stationary pdfs in $x$. The polynomial basis $\boldsymbol{a}(x)$ is orthogonal with respect to a combined weighting function $p_c(x) \propto p_0(x)p_w(x)$, such that \eqref{eq:biorthogonal} holds. It is important to note that the trial and test pdfs can be any kind of pdfs with corresponding orthogonal polynomials, allowing for customized solutions that incorporate prior knowledge about a particular problem. Due to lack of space, however, we restrict the considerations in this paper to Gaussian $p_0(x),p_w(x)$. By using Gaussian $p_0(x)$, the trial space is guaranteed to be dense in $L_2$ \cite{Szego1975}, and hence suitable for approximating a large range of pdf classes, excluding only pdfs with heavy tails that are not $L_2$-integrable.
+
+\subsection{Pdf prediction}
+Approximate FPE solutions are found by applying the Galerkin-method to the residual $R(t, x) = \mathcal{L}^\text{FP}(\tilde{p}(t, x))$,
+\begin{align}
+        \boldsymbol{0} &= \left<\boldsymbol{v}, \mathcal{L}^\text{FP}(\tilde{p})\right>_{L_2}.
+\end{align}
+Due to linearity of the FP-operator, this yields a linear system for the time-evolution of $\boldsymbol{c}(t)$ \cite{Martens2024},
+\begin{align}
+        \frac{\partial \boldsymbol{c}(t)}{\partial t} &= \boldsymbol{H}{c}(t).\label{eq:predict_coeff}
+\end{align}
+
+\subsection{Measurement update}\label{subsec:meas_update_approx}
+Assume that an approximate prior pdf is given at time $t$,
+\begin{align}
+        \tilde{p}^-(t, x) = \boldsymbol{u}(x)^T\boldsymbol{c}^-(t),
+\end{align}
+and that we make a measurement observation $z$. According to \eqref{eq:bayes}, the exact posterior after the measurement reads
+\begin{align}
+        p^+(t, x) &=k\ \tilde{p}^-(t, x) p(z|x)\\
+        &= k\ \boldsymbol{u}(x)^T\boldsymbol{c}^-(t) p(z|x),\label{eq:meas_update}
+\end{align}
+with normalization constant $k$.
+\begin{remark}
+        By ``exact'' we mean here that $p^+(t, x)$ is \textit{exact given} $\tilde{p}^-(t, x)$. Any previous approximation errors in $\tilde{p}^-(t, x)$, will of course propagate into $p^+(t, x)$.
+\end{remark}
+
+Computing $p^+(t, x)$ is generally difficult and does not result in finite representations of the form \eqref{eq:approx_pdf}. We hence seek posterior \textit{approximations} of the form
+\begin{align}
+        \tilde{p}^+(t, x) = \boldsymbol{u}(x)^T\boldsymbol{c}^+(t) \approx p^+(t, x). \label{eq:approx_update}
+\end{align}
+The coefficients $\boldsymbol{c}^+(t)$ are again found via orthogonality of the approximation error $e_{\tilde{p}^+}(t, x) = \tilde{p}^+(t, x) - p^+(t, x)$,
+\begin{align}
+        \boldsymbol{0} =\left<\boldsymbol{v}, e_{\tilde{p}^+}\right>_{L_2} & = \int \boldsymbol{v}(x) (\tilde{p}^+(t, x) - p^+(t, x)) \text{d}x,
+\end{align}
+and using \eqref{eq:meas_update} we obtain
+\begin{align}
+        \boldsymbol{c}^+(t) &= k \underbrace{\int \boldsymbol{v}(x) \boldsymbol{u}(x)^T p(z|x) \text{d}x}_{\boldsymbol{L}(z)}\boldsymbol{c}^-(t).\label{eq:meas_update_coeff}
+\end{align}
+The \textit{measurement update matrix} $\boldsymbol{L}(z) \in \mathbb{R}^{(N + 1)\times(N + 1)}$ needs to be computed for each measurement $z$.
+
+\begin{remark}
+        Na\"{i}ve computation of all elements in $\boldsymbol{L}(z)$ requires $O\left(N^2\right)$ integral evaluations over $x$ for each combination of $v_m(x), u_n(x)$. However, the products of $\boldsymbol{u}(x)$ and $\boldsymbol{v}(x)$ result in weighted polynomials in $x$ of order up to $2N$, such that it suffices to compute the integrals of the corresponding monomial terms,
+        \begin{align}
+                m_n(z) = \int_{\mathbb{R}}x^n p_c(x) p(z|x)\text{d}x, \quad n = 0, \dots, 2 N,\label{eq:monomial_integrals}
+        \end{align}
+        resulting in $O\left(N\right)$ integral evaluations.
+\end{remark}
+
+It is worth noting that the proposed filter tracks $\tilde{p}(t, x)$ over time without ever establishing the full joint pdf, which can be prohibitive for higher system dimensions. Instead, the prediction and measurement updates correspond to repeated linear updates according to \eqref{eq:predict_coeff} and \eqref{eq:meas_update_coeff}.
+
+\section{GENERALIZATION FOR MULTIVARIATE SYSTEMS}\label{sec:multivar}
+The generalization of Galerkin-solutions of the FPE to multivariate systems with diffusion process $\mathbf{X}_t\in \mathbb{R}^D$, and the implications for $\boldsymbol{H}$ in \eqref{eq:predict_coeff} required for the prediction step, are discussed in \cite{Martens2024}. This section hence focuses on the generalization of the measurement update in Section \ref{subsec:meas_update_approx} to higher dimensions. 
+
+As in \cite{Martens2024}, we assume independent trial pdfs $p_0(\boldsymbol{x}) = \prod_{d = 1}^D p_0^{(d)}(x_d)$, for which the trial functions can equally be written in decoupled form, $u_{\boldsymbol{n}}(\boldsymbol{x}) = \prod_{d = 1}^D u^{(d)}_{n_d}(x_d)$, with multi-index $\boldsymbol{n}\equiv \{n_d\}_{d = 1}^D$.
+
+\begin{remark}
+        We discuss in the following properties of the \textit{trial} basis $\boldsymbol{u}(\boldsymbol{x})$ for decoupled $p_0(\boldsymbol{x})$, which apply equally for decoupled \textit{test} pdfs and \textit{test} functions. For brevity, we will not explicitly restate this duality.
+\end{remark}
+
+The trial basis for decoupled $p_0$ is given by the Kronecker-product of the univariate trial functions,
+\begin{align}
+        \boldsymbol{u}(\boldsymbol{x}) = \bigotimes_{d = 1}^{D} \boldsymbol{u}^{(d)}(x_d).\label{eq:decoupled_u}
+\end{align}
+For each state variable $x_d$ we select an approximation order $N_d$, such that the dimension of the multivariate trial basis $\boldsymbol{u}(\boldsymbol{x})$ is $N^\text{total} = \prod_{d = 1}^{D} (N_d + 1)$. In practice, we apply a hyperbolic index truncation (HIT) scheme \cite{Martens2024} to manage the overall expansion order $N^\text{total}$, which would otherwise increase exponentially with the system dimension $D$. For clarity, we assume no HIT in the following discussion of the multivariate measurement update.
+
+\subsection{Measurement update}
+For multivariate systems the measurement model reads
+\begin{align}
+        \mathbf{Z}_t = \boldsymbol{h}(\mathbf{X}_t) + \boldsymbol{J}(\mathbf{X}_t)\mathbf{V}_t,
+\end{align}
+where $\mathbf{Z}_t$ is a $D_m$-dimensional measurement variable. $\boldsymbol{h} \in \mathbb{R}^{D_m}$ and $\boldsymbol{J} \in \mathbb{R}^{D_m \times D_v}$ denote the multi-dimensional counterparts of $h$ and $j$ in \eqref{eq:meas_model_1d}, and $\mathbf{V}_t \in \mathbb{R}^{D_v}$ denotes $D_v$-dimensional independent Gaussian noise. We assume in the following scalar measurements $\text{Z}_t$ and denote by $p(z|\boldsymbol{x})$ the measurement likelihood function, which may generally depend on all state variables $\boldsymbol{x}$.
+
+As mentioned in Section \ref{subsec:meas_update_approx}, the measurement update \eqref{eq:meas_update_coeff} involves $O(N)$ integrations over $x$ for each measurement update. This problem is exacerbated for multivariate systems, where the measurement update matrix $\boldsymbol{L}(z) \in \mathbb{R}^{N^\text{total}\times N^\text{total}}$ reads
+\begin{align}
+        \boldsymbol{L}(z) = \int \boldsymbol{v}(\boldsymbol{x}) \boldsymbol{u}(\boldsymbol{x})^T p(z|\boldsymbol{x}) \text{d}\boldsymbol{x},
+\end{align}
+with $\int (\cdot) \text{d}\boldsymbol{x}$ denoting integration over \textit{all} state variables. Clearly, computing $\boldsymbol{L}(z)$ for arbitrary $p(z|\boldsymbol{x})$ is infeasible in higher dimensions. However, in many real-world applications, the measurement model depends only on a low-dimensional subset of ``measured'' system states, $\boldsymbol{x}^\text{m}$, which allows us to exploit the decoupled structure of the trial functions \eqref{eq:decoupled_u}. Without loss of generality we assume $\boldsymbol{x} = [\boldsymbol{x}^\text{nm}, \boldsymbol{x}^\text{m}]^T$, where $\boldsymbol{x}^\text{nm}$ denotes the states that are ``not measured'', such that $\boldsymbol{u}(\boldsymbol{x}) = \boldsymbol{u}^\text{nm}(\boldsymbol{x}^\text{nm}) \otimes
+\boldsymbol{u}^\text{m}(\boldsymbol{x}^\text{m})$. In the following, let $N^\text{m}$ denote the dimension of the trial basis $\boldsymbol{u}^\text{m}$ in the measured states, and $N^\text{nm}$ the dimension of the trial basis $\boldsymbol{u}^\text{nm}$ in the non-measured states, with $N^\text{total} = N^\text{nm}N^\text{m}$.
+
+Basic computation rules for the Kronecker-product yield (omitting the arguments for brevity)
+\begin{align}
+        \boldsymbol{v} \boldsymbol{u}^T
+        &=\left(\boldsymbol{v}^\text{nm} (\boldsymbol{u}^\text{nm})^T\right) \otimes \left(
+        \boldsymbol{v}^\text{m}(\boldsymbol{u}^\text{m})^T\right),
+\end{align}
+such that the measurement update matrix can be simplified by separating the integrals over $\boldsymbol{x}^\text{nm}$ and $\boldsymbol{x}^\text{m}$. We get
+\begin{align}
+        \boldsymbol{L}(z) = \boldsymbol{I}^\text{nm} \otimes \boldsymbol{L}^\text{m}(z),
+\end{align}
+where $\boldsymbol{L}^\text{m} \in \mathbb{R}^{N^\text{m} \times N^\text{m}}$ reads
+\begin{align}
+        \boldsymbol{L}^\text{m}(z) &= 
+        \int \boldsymbol{v}^\text{m}(\boldsymbol{x}^\text{m})(\boldsymbol{u}^\text{m}(\boldsymbol{x}^\text{m}))^T p(z|\boldsymbol{x}^\text{m}) \text{d}\boldsymbol{x}^\text{m},\label{eq:meas_update_matrix_red} 
+\end{align}
+and $\boldsymbol{I}^\text{nm} \in \mathbb{R}^{N^\text{nm} \times N^\text{nm}}$ is the identity matrix due to bi-orthogonality of $\boldsymbol{u}^\text{nm}$ and $\boldsymbol{v}^\text{nm}$. The \textit{reduced} measurement update matrix $\boldsymbol{L}^\text{m}(z)$ requires integration only over $\boldsymbol{x}^\text{m}$ rather than the full state space.
+
+\section{EXPERIMENTAL RESULTS}\label{sec:results}
+In this section we consider two physical examples to illustrate the capabilities and limitations of the proposed filter. In both examples we use decoupled Gaussian trial and test pdfs, $p_0(\boldsymbol{x}), p_w(\boldsymbol{x})$, resulting in Gaussian $p_c(\boldsymbol{x})$ and generalized Hermite polynomials $\boldsymbol{a}(\boldsymbol{x})$ \cite{Martens2024}.
+
+\subsection{Coupled Van-der-Pol oscillator}\label{subsec:coupled_vdp}
+As a first numerical example we consider the 2-degree-of-freedom system described in \cite{Martens2024} consisting of two coupled Van-der-Pol oscillators. The drift and diffusion terms read
+\begin{align}
+        \boldsymbol{f}(\boldsymbol{x}) =& \left(
+                \begin{array}{l}
+                        x_2\\
+                        \beta x_1 + \rho(1 + \varepsilon x_1^2) x_2 + \gamma x_3 + \kappa x_4\\
+                        x_4\\
+                        \beta x_3 + \rho(1 + \varepsilon x_3^2) x_4 + \gamma x_1 + \kappa x_2
+                \end{array}
+        \right)\nonumber\\
+        \boldsymbol{B}(\boldsymbol{x}) =&\ \text{diag}\left(0, \sigma^2, 0, \sigma^2\right),
+        \label{eq:4D_example}
+\end{align}
+where $x_1, x_3$ represent the displacements and $x_2, x_4$ the velocities of the two oscillators. $\beta$, $\rho$ and $\varepsilon$ describe the linear restoring and nonlinear damping of a single Van-der-Pol oscillator, whereas $\gamma$ and $\kappa$ introduce coupling between the oscillators via linear spring and damping elements.
+
+We assume that measurements are available only of the \textit{second} oscillator's displacement, $x_3$, while we are interested in the probabilistic behavior of the \textit{first} oscillator, namely the marginal pdf of its displacement, $p(t, x_1)$. Assuming a Gaussian measurement model,
+\begin{align}
+        \text{Z}_t = \text{X}_{3, t} + \sigma_\text{m} \text{V}_t,
+\end{align}
+the likelihood function $p(z|\boldsymbol{x}) = p(z|x_3)$ is Gaussian in $x_3$, and according to \eqref{eq:meas_update_matrix_red} we have
+\begin{align}
+        \boldsymbol{L}^\text{m}(z) &= 
+        \int \boldsymbol{v}^{(3)}(x_3)(\boldsymbol{u}^{(3)}(x_3))^T p(z|x_3) \text{d}x_3\nonumber\\
+        &\propto \int \boldsymbol{a}^{(3)}(x_3)(\boldsymbol{a}^{(3)}(x_3))^T p^{*}(x_3) \text{d}x_3,
+\end{align}
+where $\boldsymbol{a}^{(3)}(x_3)$ denotes the Hermite polynomial basis with weighting function $p_c^{(3)} = p_0^{(3)} p_w^{(3)}$, and
+\begin{align}
+        p^{*}(x_3) \propto p_c^{(3)}(x_3) p(z|x_3).
+\end{align}
+Due to Gaussian $p_0^{(3)}, p_w^{(3)}$ and $p(z|x_3)$, $p^{*}(x_3)$ is also Gaussian (with non-zero mean), such that the moments in \eqref{eq:monomial_integrals} can be computed analytically, and no numerical integration is required for the computation of $\boldsymbol{L}^\text{m}(z)$.
+
+We inspect the marginal pdf of the first oscillator's displacement $x_1$, compared with the results that would be obtained without any measurements. For both scenarios we provide, as reference, solutions of a basic PF implementation that uses the dynamics model as importance distribution, known as the \textit{bootstrap filter} \cite{Sarka2013}, with a large number of particles $N^\text{pf} = 10^5$. Fig. \ref{fig:pdf_evol_4d} shows the time-evolution of $p(t, x_1)$ with and without measurements. In the absence of measurements (left plot), the marginal pdf $p(t, x_1)$ of the first oscillator's displacement is unaffected by the true movement and approaches a stationary bi-modal distribution, corresponding to the characteristic limit-cycle behavior of the noisy Van-der-Pol oscillator \cite{Martens2024}. Using measurements of the second oscillator's displacement $x_3$ (right plot), the movement of $x_1$ is indeed reflected in $p(t, x_1)$.
+
+\begin{figure}
+        \centering
+        \includegraphics[width=0.47\linewidth]{figures/results/coupled_van_der_pol_wo_meas.pdf}\hfill
+        \includegraphics[width=0.47\linewidth]{figures/results/coupled_van_der_pol_w_meas.pdf}
+        \caption{Marginal pdf evolutions $p(t, x_1)$ for 2DOF Van-der-Pol oscillator \eqref{eq:4D_example} with $N^\text{gal}_d = 30$, without (left) and with measurements (right) of the second oscillator's displacement $x_3$ at a frequency of 1Hz. The ground truth trajectory of $x_1$ is shown in black. Bootstrap filter results are shown for comparison using $N^\text{pf}=10^5$ particles. The numerical parameter values used were $\rho = \gamma = \kappa = 0.2$, $\beta = -0.8$,  $\varepsilon = -0.2$, $\sigma = 1$ in \eqref{eq:4D_example}}
+        \label{fig:pdf_evol_4d}
+\end{figure}
+
+% The matrix $\boldsymbol{H}$ required by the Galerkin-filter during pdf prediction for $N^\text{gal}_l= 30$ is of size $46335 \times 46335$, using HIT \cite{Martens2024}, and has a density of $6.31\times 10^{-4}$ non-zero elements. The prediction between measurement updates is computed efficiently using \texttt{linalg.expm\_multiply} from Python's \texttt{scipy.sparse} library. All numerical experiments were run on a Dell computer with 12th Gen Intel(R) Core(TM) i7-1265U processor @ 1.8 GHz and 16GB RAM. The prediction step in the Galerkin-filter took an average time of 0.70s per step, whereas the measurement updates took an average time of 0.41s. In comparison, the prediction step in the bootstrap filter between measurements took an average time of 2.33s, whereas the measurement step took on average 0.05s.
+
+\subsection{Planar localization with nonlinear measurement model}\label{subsec:planar_loc}
+Second, we consider a nonlinear localization problem, in which the 2D-coordinates of a moving target are tracked by a mobile range sensor. Let $\boldsymbol{x}^\text{target}$ and $\boldsymbol{x}^\text{sensor}$ denote the positions of the target and the sensor, where $\boldsymbol{x}^\text{sensor}(t)$ is assumed known, as uncertainty in the sensor location could readily be integrated in the measurement noise.
+
+Assuming little prior knowledge about the movement of the target we model its dynamics by planar Brownian motion with intensity $\sigma_\text{target}$, and further assume noisy range-measurements,
+\begin{align}
+        Z_t = d\left(\mathbf{X}^\text{target}_t, \boldsymbol{x}^\text{sensor}(t)\right) + \sigma_\text{sensor} \text{d}V_t,\label{eq:meas_model_distance}
+\end{align}
+where $d(\cdot, \cdot)$ computes the Euclidian distance between the target and the sensor location, and $\text{d}V_t$ denotes independent Gaussian noise. The measurement likelihood is now a function of time due to the (known) sensor location $\boldsymbol{x}^\text{sensor}(t)$, and can be written as a 1D-Gaussian in $z$ with mean $d\left(\boldsymbol{x}^\text{target}, \boldsymbol{x}^\text{sensor}(t)\right)$ and variance $\sigma_\text{sensor}^2$. Note, however, that the likelihood as a function of $\boldsymbol{x}^\text{target}$ is \textit{non-Gaussian}.
+
+\begin{figure}
+        \centering
+        \includegraphics[width=0.48\linewidth]{figures/results/pngs/distance_measurement_moving_0a.pdf}\hfill
+        \includegraphics[width=0.48\linewidth]{figures/results/pngs/distance_measurement_moving_1a.pdf}\\[5pt]
+        \includegraphics[width=0.48\linewidth]{figures/results/pngs/distance_measurement_moving_2a.pdf}\hfill
+        \includegraphics[width=0.48\linewidth]{figures/results/pngs/distance_measurement_moving_3a.pdf}
+        \caption{Joint pdfs for sequential distance measurements with moving sensor, with PF result as reference solution. The ground truth trajectory of the target is plotted in black at the bottom for reference.}
+        \label{fig:distance_measurement_moving}
+\end{figure}
+
+We first consider a scenario in which the mobile sensor makes noisy range-measurements of the target from different locations, as shown in Fig. \ref{fig:distance_measurement_moving}, together with the resulting joint (posterior) pdfs and the latest sensor location at each time-step. Note that the ``target''-superscript in the state variables is omitted for simplicity.
+
+The filter is initialized with a zero-mean Gaussian with large standard deviation $\sigma_{t=0}=5$ both in $x_1$- and $x_2$-direction (top left). After the first measurement at $t=5$, the pdf corresponds to a skewed crater, due to the circular shape of the likelihood function in $\boldsymbol{x}^\text{target}$. The combination of measurements at $t = 5$ and $t = 10$ results in a bi-modal distribution, according to the intersection of the corresponding regions with maximum likelihood (bottom left). The last measurement at $t=15$ resolves the remaining ambiguity, and the probability mass concentrates around the true target location (bottom right). As in the previous section, we provide reference results from a bootstrap filter with $N^\text{pf} = 10^5$, denoted $p^\text{pf}$.
+
+\subsection{Planar localization with limited observability}\label{subsec:planar_loc_stat}
+We now consider a degenerate version of the planar-localization problem, in which the range sensor makes repeated observations from a \textit{fixed} location. Clearly, the target location becomes unobservable, as there is no way to discern the azimuth angle from range measurements alone. The resulting problem can be efficiently analyzed in polar coordinates, which allows us to compute an accurate reference solution for evaluation.
+
+\subsubsection{Polar-coordinates reference solution}
+The diffusion process can be cast to polar coordinates,
+\begin{align}
+        r(x_1, x_2) = \sqrt{x_1^2 + x_2^2},\quad 
+        \theta(x_1, x_2) = \text{arctan2}(x_2, x_1),\nonumber
+\end{align}
+where $r$ and $\theta$ denote the target's distance from the origin and its azimuth angle, respectively. We assume for simplicity that the sensor is located at the origin, and that the filter is initialized with an isotropic zero-mean Gaussian pdf.
+
+The random process $\text{R}_t$ that describes the distance of the target for planar Brownian motion is described by a \textit{Bessel-Process} \cite{Karatzas1991}, and the initial Gaussian distribution in $\textbf{X}_t$ transforms to a \textit{Rayleigh distribution} \cite{DeGroot2012} in $r$. $\text{R}_t$'s posterior pdf $p(t, r)$ can now be efficiently computed with a simple grid-based filter \cite{Sarka2013}. The isotropic initial Gaussian distribution results in a uniform marginal pdf for the azimuth angle $p(t=0, \theta) = \mathcal{U}_{[0, 2\pi]}(\theta)$, which is unaffected by the range measurements.
+
+\subsubsection{Numeric evaluation on controlled scenario}
+To reduce the variance in our numerical experiments we let the target follow a predefined deterministic trajectory. The target is initialized at $\boldsymbol{x}^\text{target}(t = 0) = [1, 0]^T$, thus close to the sensor location at the origin, and moves away in positive $x$-direction with small, constant velocity $v_{x_1}=0.001\text{m}/\text{s}$. We assume range-measurements with $\sigma_\text{sensor} = 1$ at a constant frequency of 1Hz. Fig. \ref{fig:distance_eval} (left) shows the marginal pdf in the radial distance $p(t, r)$ at select times as computed by the reference solution (``ref'') in blue, our Galerkin-method (``gal'') in green, and a bootstrap filter (``pf'') in red.
+
+The general trend of the true pdf is consistently tracked by our method, while its sharpness is not fully reproduced due to the finite-dimensional trial space. The bootstrap filter, although using a comparably small number of particles, gives a good recollection of the true pdf. For a quantitative evaluation, we compute the \textit{total variation distance} (TVD) $\delta(p_1, p_2)$ between two probability measures $p_1, p_2$ \cite{Levin2017}, shown in Fig. \ref{fig:distance_eval} (right) for different expansion orders and numbers of particles. As expected from Fig. \ref{fig:distance_eval} (left), the bootstrap filter provides a more accurate representation of $p^\text{ref}(t, r)$ than our method, for which the approximation error can be decreased by increasing the expansion orders $N_d$.
+
+\begin{figure}
+        \centering
+        \includegraphics[width=0.45\linewidth]{figures/results/distance_pdf_time_evol.pdf}
+        \includegraphics[width=0.45\linewidth]{figures/results/distance_tvd.pdf}
+        \caption{Left: Marginal distance pdf $p(t, r)$ for a single realization of the experiment with fixed sensor location, with deterministic target movement plotted in black at the bottom, with expansion orders $N_1=N_2=40$ in the Galerkin-filter and $N^\text{pf}=2000$ in the bootstrap filter. Right: TVD with respect to reference solution for distance pdfs for different Galerkin- and PF-solutions, averaged over 10 realizations each.}
+        \label{fig:distance_eval}
+\end{figure}
+
+\begin{figure}
+        \centering
+        \includegraphics[width=0.45\linewidth]{figures/results/azimuth_pdf_time_evol.pdf}
+        \includegraphics[width=0.45\linewidth]{figures/results/azimuth_tvd.pdf}
+        \caption{Left: Marginal azimuth pdf $p(t, \theta)$ for the same experiment as in Fig. \ref{fig:distance_eval}. Right: TVD with respect to reference solution for azimuth pdfs for different Galerkin- and PF-solutions.}
+        \label{fig:azimuth_eval}
+\end{figure}
+
+Second, Fig. \ref{fig:azimuth_eval} (left) shows the marginal azimuth pdf $p(t, \theta)$ for the same realization as in Fig. \ref{fig:distance_eval}, illustrating how the uniform distribution $p(t, \theta)$ is consistently reproduced by our approach. The figure also shows $p^\text{pf}(t, \theta)$ as computed by the bootstrap filter. Over the course of repeated measurements and particle resampling, particles are discarded due to their low weight and replaced by duplicates of particles with higher weight, stimulated by the \textit{range measurements}. The azimuth marginal distribution (Fig. \ref{fig:azimuth_eval}, left), becomes more and more clustered, as particles get discarded and resampled, which can be alleviated - but not suppressed entirely - by increasing $N^\text{pf}$ (Fig. \ref{fig:azimuth_eval}, right) in the bootstrap filter.
+
+\subsubsection{Computation times}
+The planar-localization example is used for an insight into the computational cost of pdf prediction and measurement updates compared with the bootstrap filter, as implemented on a Dell computer with a 12th Gen Intel(R) Core(TM) i7-1265U processor @ 1.8 GHz and 16GB RAM. Neither of the implementations have been tweaked for maximum performance, hence this comparison represents a qualitative, rather than quantitative, evaluation.
+
+\begin{table}[h!]
+        \centering
+        \caption{Average computation times.}
+        \begin{tabular}{|c|c|c|c|}
+                \hline
+                \textbf{Method}   & \textbf{Parameters}     & \textbf{Prediction} & \makecell{\textbf{Meas. update}} \\
+                \hline
+                \underline{Galerkin-} & $N^\text{gal}_d = 12$    & 9.87e-04s & 2.54e-03s  \\ 
+                \underline{filter:}   & $N^\text{gal}_d = 24$    & 9.42e-04s & 1.44e-02s \\ 
+                                      & $N^\text{gal}_d = 36$    & 1.10e-03s & 7.54e-02s \\
+                \hline
+                \underline{Bootstrap} & $N^\text{pf} = 4000$  & 2.22e-04s & 6.32e-03s \\ 
+                \underline{filter:}   & $N^\text{pf} = 8000$  & 4.07e-04s & 1.27e-02s \\ 
+                                      & $N^\text{pf} = 16000$ & 7.84e-04s & 2.53e-02s \\                                   
+                \hline
+        \end{tabular}
+        \label{tab:comp_times}
+\end{table}
+
+Table \ref{tab:comp_times} shows the average computation times for the pdf prediction and measurement update steps. As expected, the computation times for the measurement update in the Galerkin-filter increase with polynomial expansion order, and are more expensive than the updates in the bootstrap filter. The overall computation times, combining prediction and measurement update steps, however, indicate that our method is competitive in terms of computational cost.
+
+\section{SUMMARY AND DISCUSSION}\label{sec:summary_discussion}
+We have proposed a nonlinear filter that uses weighted-polynomial pdf approximations and a Galerkin-method for pdf prediction and measurement updates. The pdf representation is non-parametric and continuous, and benefits from the sparsity and dimension-reduction techniques discussed in \cite{Martens2024}, allowing for comparably high-dimensional problems at a manageable computational cost. The presented results confirm the validity of our approach for nonlinear dynamics and measurement models, and suggest potential for problems that are challenging for basic nonlinear filtering alternatives.
+
+To fully study the potential of our method, a thorough comparison with more advanced versions of the particle filter will be important. In addition, it will be interesting to analyze the performance in more realistic and practical scenarios. In this paper, we considered only fixed Gaussian trial pdfs, although the approach can readily be extended to other pdfs. For general trial pdfs and measurement models, the measurement updates may necessitate numerical integration, which will need to be investigated for validity and numerical stability. A further possibility to increase the flexibility in our approach is to investigate \textit{adaptive} Galerkin methods that facilitate online updates of the trial and test function space.
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%TODO Fix 
+\begin{thebibliography}{99}
+        \bibitem{BarShalom_2004} Y. Bar-Shalom, X.R. Li, T. Kirubarajan, ``Estimation with Applications to Tracking and Navigation: Theory, Algorithms and Software,'' Wiley, 2004.
+        \bibitem{Chen2003} Z. Chen, ``Bayesian filtering: From Kalman filters to particle filters, and beyond,'' Statistics, 2003.
+        \bibitem{Sarka2013} S. S\"arkk\"a, ``Bayesian Filtering and Smoothing,'' Cambridge University Press, 2013.
+        \bibitem{Daum2011} F. Daum, J. Huang, ``Particle degeneracy: root cause and solution,'' in Proceedings of SPIE - The International Society for Optical Engineering 8050, 2011.
+        \bibitem{Schwarting2018} W. Schwarting, J. Alonso-Mora, D. Rus, ``Planning and Decision-Making for autonomous vehicles,'' Annu. Rev. Control Robot. Auton. Syst., 1(1), pp. 187-210, 2018.
+        \bibitem{Schuster2019} M.J. Schuster, S.G. Brunner, K. Bussmann, et al., ``Towards autonomous planetary exploration,'' Journal of Intelligent \& Robotic Systems, 93(3), pp. 461--494, 2019.
+        \bibitem{Boone2024} S. Boone and J. McMahon, ``An Efficient Approximation of the Second-Order Extended Kalman Filter for a Class of Nonlinear Systems,'' Proceedings of the European Control Conference (ECC), 2024.
+        \bibitem{Gustafsson2002} F. Gustafsson, F. Gunnarsson, N. Bergman, U. Forssell, J. Jansson, R. Karlsson, and P. Nordlund, ``Particle filters for positioning, navigation, and tracking,'' IEEE Trans. Signal Process., 50(2), pp. 425--437, 2002.
+        \bibitem{Pan2018} K. Pan, A. Teixeira, M. Cvetkovic, and P. Palensky, ``Cyber risk analysis of combined data attacks against power system state estimation,'' IEEE Transactions on Smart Grid, 10(3), pp. 3044--3056, 2018.
+        \bibitem{Gardiner2004} C.W. Gardiner, ``Handbook of Stochastic Methods,'' Third Edition, Springer, Berlin, 2004.
+        \bibitem{Ahmed1997} N.U. Ahmed, S.M. Radaideh, ``A Powerful Numerical Technique Solving Zakai
+        Equation for Nonlinear Filtering,'' Dynamics and Control, 7, pp. 293--308, 1997.
+        \bibitem{Gunther1997} J. Gunther, J. Wilson, T. Oliphant, W.C. Stirling, ``Fast nonlinear filtering via Galerkin's method,'' Proceedings of the American Control Conference (ACC), 1997, pp. 2815--2819.
+        \bibitem{vonWagner2000} U. von Wagner, W.V. Wedig, ``On the Calculation of Stationary Solutions of Multi-Dimensional Fokker-Planck Equations by Orthogonal Functions,'' in Nonlinear Dynamics 21, 2000, pp. 289--306.
+        \bibitem{Martens_nonlinear_dynamics_2012} W. Martens, U. von Wagner, V. Mehrmann, ``Calculation of high-dimensional probability density functions of stochastically excited nonlinear mechanical systems,'' in Nonlinear Dynamics 67(3), 2012, pp. 2089--2099.      
+        \bibitem{Martens2024} W. Martens, R. Ferrari, ``Transient Solutions of the Fokker-Planck Equation using a Galerkin-Method with Weighted Test Functions,'' Proceedings of the European Control Conference (ECC), 2024.
+        \bibitem{Duffy2022} M. Duffy, S. Chung, L. Bergman, ``A general Bayesian nonlinear estimation method using resampled Smooth Particle Hydrodynamics solutions of the underlying Fokker-Planck Equation,'' International Journal of Non-Linear Mechanics, 146, 2022.
+        \bibitem{Doucet2001} A. Doucet, N. De Freitas, N.J. Gordon, ``Sequential Monte Carlo methods in practice,'', Springer, New York, 2001. 
+        \bibitem{Szego1975} G. Szego, ``Orthogonal Polynomials,'' 4th edition, Colloquium Publications, Vol. XXIII, American Mathematical Society, Providence, RI.
+        \bibitem{Karatzas1991} I. Karatzas, S.E. Shreve, ``Brownian Motion and Stochastic Calculus,'' 2nd ed., Springer-Verlag, 1991.
+        \bibitem{DeGroot2012} M.H. DeGroot, M.J. Schervish, ``Probability and Statistics,'' Addison-Wesley, 2012.
+        \bibitem{Levin2017} D.A. Levin, Y. Peres, E.L. Wilmer, J.G. Propp, D.B. Wilson, ``Markov Chains and Mixing Times,'' American Mathematical Society, 2017
+\end{thebibliography}
+
+
+
+
+\end{document}

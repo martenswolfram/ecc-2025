@@ -1,0 +1,11 @@
+sol_stat:
+  method: "least_squares_sparse"
+sol_dyn:
+  lin_integrate: "mat_exp"
+  internal_dt: 0.0001
+  # adapt_p_0:
+  #   freq_factor: 10000
+  #   sigma_factor: 0.5
+  #   update_offset: false
+measurement_update:
+  method: "analytic"

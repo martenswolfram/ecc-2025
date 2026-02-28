@@ -1,0 +1,29 @@
+subplot_shape: [1, 1]
+subplot_configs:
+- states: [0, 1]
+  # p_lim: [0, 0.04]
+  pdfs: ['gal', 'pf']
+  pos: [1, 1]
+  plot_type: "wireframe_occlusion"
+  # xlabel: "$x$"
+  # ylabel: "$y$"
+  x_lim: [[-15, 15], [-15, 15]]
+  zlabel: "$p(x_1, x_2)$"
+plot_attrs:
+  gal:
+    color: 'green'
+    linewidth: 0.2
+    alpha: 1
+    label: "$p^\\mathrm{gal}(x_1, x_2)$"
+  pf:
+    color: 'red'
+    linewidth: 0.2 
+    alpha: 0.5
+    label: "$p^\\mathrm{pf}(x_1, x_2)$"
+figsize: [4, 4]
+# save_pngs:
+#   location: 'python/generated_data/distance_measurement_moving/pngs/'
+#   dpi: 200
+save_pdfs:
+  location: 'python/generated_data/distance_measurement_moving/pdfs/'
+

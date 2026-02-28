@@ -1,0 +1,14 @@
+initial_pdf:
+- type: "gauss"
+  mean: 0
+  sigma: 1
+- type: "gauss"
+  mean: 0
+  sigma: 1
+- type: "gauss"
+  mean: 0
+  sigma: 1
+- type: "gauss"
+  mean: 0
+  sigma: 1
+initial_t: 0

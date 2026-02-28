@@ -1,0 +1,15 @@
+x_ranges:
+- min: -30
+  max:  30
+  num: 40
+- min: -30
+  max:  30
+  num: 40
+x_ranges_standardized: false
+marginal_states_vec:
+- [0, 1]
+dt: 0.5
+t_max: 100
+data_mgr:
+  save_data: 'python/generated_data/distance_measurement_static_eval/recorded_data_stat.pkl'
+  pdf_data_freq: 0.1

@@ -1,0 +1,28 @@
+Reviewer 15 of ECC 2025 submission 569
+
+Comments to the author
+======================
+
+The paper "Bayesian Filtering using Galerkin-Methods for
+Nonlinear Prediction and Measurement Updates" is well
+written and interesting in relation to state estimation
+applications in systems and control.
+
+The article addresses sequential Bayesian filtering
+for nonlinear and stochastic dynamical systems. It extends
+a
+Galerkin-approach with bi-orthogonal trial and
+test-functions
+that was previously used for the prediction of non-Gaussian
+probability density functions, to incorporate linear and
+nonlinear measurement updates. 
+
+The paper solves the Fokker-Planck Equation (FPE) for
+stochastic differential equation systems.
+
+The main limitation of this approach is that it still not
+possible to do for high-dimensional (many states) systems.
+Nevertheless the paper is of theoretical (computational)
+and practical interest.
+
+The paper is well written and relatively easy to follow. 

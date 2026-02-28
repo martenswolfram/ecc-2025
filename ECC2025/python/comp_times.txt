@@ -1,0 +1,17 @@
+
+Galerkin-filter N = 10
+Average predict and meas time: 8.93e-04, 2.42e-03
+Galerkin-filter N = 20
+Average predict and meas time: 8.77e-04, 1.02e-02
+Galerkin-filter N = 30
+Average predict and meas time: 9.73e-04, 4.61e-02
+Galerkin-filter N = 40
+Average predict and meas time: 1.07e-03, 1.65e-01
+Particle-filter N = 2000
+Average predict and meas time: 1.57e-04, 3.75e-03
+Particle-filter N = 4000
+Average predict and meas time: 2.61e-04, 7.39e-03
+Particle-filter N = 8000
+Average predict and meas time: 4.74e-04, 1.47e-02
+Particle-filter N = 16000
+Average predict and meas time: 9.11e-04, 2.94e-02

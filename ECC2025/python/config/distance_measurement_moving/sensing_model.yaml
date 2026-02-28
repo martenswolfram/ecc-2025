@@ -1,0 +1,12 @@
+distance_sensor:
+  freq: 0.2
+  states: [0, 1]
+  type: gaussian_distance_2d_moving
+  params:
+    origins:
+    - [ 5, 0, -5]
+    - [ 0, 5,  0]
+    stdev_distance: 1
+    num_eval_distance: 100
+    eval_range_distance: 8
+    num_eval_angle: 100

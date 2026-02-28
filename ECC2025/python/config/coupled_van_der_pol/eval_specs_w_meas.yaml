@@ -1,0 +1,23 @@
+x_ranges:
+- min: -15
+  max:  15
+  num: 100
+- min: -15
+  max:  15
+  num: 100
+- min: -15
+  max:  15
+  num: 100
+- min: -15
+  max:  15
+  num: 100
+x_ranges_standardized: false
+marginal_states_vec:
+- [0]
+# - [1]
+- [0, 1]
+dt: 1
+t_max: 20
+data_mgr:
+  save_data: 'python/generated_data/coupled_van_der_pol/recorded_data_w_meas.pkl'
+  pdf_data_freq: 0.25

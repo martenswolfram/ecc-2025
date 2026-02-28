@@ -1,0 +1,7 @@
+sensor1:
+  freq: 1
+  states: [0]
+  type: gaussian_1d
+  params:
+    sigma: 1
+  num_eval_points: [100]

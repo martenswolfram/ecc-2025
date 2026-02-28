@@ -1,0 +1,27 @@
+Reviewer 3 of ECC 2025 submission 569
+
+Comments to the author
+======================
+
+The paper presents some numerical techniques for
+computation-efficient implementation of nonlinear filters
+based on finite bases Galerkin approximations and compares
+their performance with basic particle filtering type
+methods.
+
+Galerkin approximations are not new and have been used to
+approximate solutions of Fokker-planck PDEs before. The
+various performance comparisons with particle filtering
+based techniques are somewhat interesting.
+
+However, there are more advanced particle filtering
+techniques such as feedback particle filters, which
+circumvent many of the existing problems with resampling
+based particle filters - see "A comparative study of
+Nonlinear filtering techniques" by Tilton et al, 2013.
+Comparisons with such advanced techniques would be more
+meaningful. 
+
+Also, the examples studied in the numerical section are not
+really high-dimensional, so it is not really possible to
+judge the benefits of the proposed method.

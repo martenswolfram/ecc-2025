@@ -1,0 +1,77 @@
+Reviewer 5 of ECC 2025 submission 569
+
+Comments to the author
+======================
+
+The manuscript extends Galerkin methods to sequential
+Bayesian filtering, a field where traditional techniques
+like Particle Filters (PFs) or Kalman Filter (KF)
+derivatives dominate.
+The use of bi-orthogonal trial and test functions and the
+incorporation of sparsity and dimension reduction methods
+introduce computational efficiency and scalability to
+higher-dimensional problems, which is good contribution and
+a meaningful advancement to the state-of-the-art.
+The adaptation to both linear and nonlinear measurement
+updates is well-articulated, especially in contrast to
+traditional limitations in the PF and extended KF
+paradigms.
+
+The paper is well-structured, with a logical flow from
+problem formulation to methodological innovation and
+results. Illustration of results, such as the evolution of
+marginal and joint PDFs, effectively support the authors'
+claims.
+
+Major comments:
+
+-While the paper compares the proposed method with a
+standard bootstrap PF, more advanced PF variants (e.g.,
+adaptive or resampling-efficient filters) are not included.
+These could challenge the claims of superiority, especially
+in high-dimensional and degenerate scenarios.
+
+-The proposed method currently relies on Gaussian trial and
+test probability density functions (PDFs). While this
+choice simplifies implementation and analysis, it limits
+the adaptability to problems with highly multimodal or
+skewed distributions. Adaptive or non-Gaussian trial
+functions might extend applicability significantly.
+
+-The manuscript primarily demonstrates results in
+controlled and somewhat idealized settings (e.g.,
+predefined trajectories or specific sensor placements).
+Broader scenarios, such as real-world datasets or systems
+with unknown dynamics, would further enhance the
+contributions of the paper and further validate the
+proposed approach.
+
+-The authors acknowledge that the finite polynomial
+expansion order constrains the "sharpness" of the posterior
+PDFs. However, no quantitative analysis of the trade-off
+between expansion order and computational cost is
+presented. 
+
+-The paper mentions dimension reduction techniques but does
+not sufficiently explore the impact of these methods as
+system dimensions increase beyond D=4. Computational
+overhead for real-time applications (e.g., autonomous
+navigation) is not benchmarked against the performance of
+PFs or KFs under similar conditions.
+
+-The choice of basis functions and their bi-orthogonality
+is presented without extensive discussion on alternative
+function sets. Are Hermite polynomials optimal for the
+problem domain, or could other bases (e.g., wavelets)
+improve performance?
+
+-The method assumes unbounded domains (via Gaussian
+priors), but this may not generalize to systems with
+physical constraints. In addition, the paper does not
+discuss potential remedies, such as truncation or
+penalization techniques.
+
+Minor comment:
+
+-Ensure consistent notation (e.g., x vs. X) and clarify
+shorthand symbols introduced in equations.

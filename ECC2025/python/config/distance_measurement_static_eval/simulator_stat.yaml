@@ -1,0 +1,11 @@
+internal_dt: 0.01
+initial_pdf:
+- type: "gauss"
+  mean:  5
+  sigma: 0
+- type: "gauss"
+  mean:  0
+  sigma: 0
+initial_time: 0
+state_sim_seed: 0
+meas_sim_seed: 0

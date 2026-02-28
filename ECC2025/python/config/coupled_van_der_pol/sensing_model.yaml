@@ -1,0 +1,9 @@
+sensor1:
+  freq: 1
+  # sensing_times: [5, 10, 15]
+  states: [2]
+  type: gaussian_1d
+  params:
+    sigma: 2
+    num_eval: 100
+    eval_range: 5

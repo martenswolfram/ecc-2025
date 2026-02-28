@@ -1,0 +1,26 @@
+Comments to author (Associate Editor)
+=====================================
+
+Five reviewers have been obtained. All of them have some
+criticisms, and two are very critical. Specifically, one
+reviewer points out that the methods presented in the paper
+lack novelty, as similar approaches were developed earlier
+by N. U. Ahmed for continuous-time observations. The
+reviewer highlights several critical issues that need to be
+addressed, including:
+	•	Demonstrating whether the set of Gaussian
+basis functions is dense in L_2 and explaining how these
+functions are selected.
+	•	Providing verification through simulations
+to ensure that the numerically generated innovations
+process is orthogonal or a valid approximation of it, which
+would confirm the reliability of the numerical simulations.
+	•	Comparing the simulation results with exact
+filters developed for the same model in previous work,
+particularly following V. Benes’ research on
+finite-dimensional filters and subsequent nonlinear
+examples discovered years ago. 
+
+The paper should undergo a comprehensive review in case of
+acceptance.
+

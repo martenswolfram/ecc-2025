@@ -1,0 +1,38 @@
+Reviewer 8 of ECC 2025 submission 569
+
+Comments to the author
+======================
+
+The paper proposes the use of Galerkin's method  to
+numerically solve the nonnlinear filtering conditional
+distribution, of a state process described by an Ito
+stochastic differential equation, when the noisy
+measurements  are samples at discrete time of a nonlinear
+function of the  state driven by Brownian motion.
+
+Unfortunately, Galerkin's methods is previously developed
+and therefore, I cannot distinguish any contribution. 
+For example, N. U Ahmed developed the method several year
+ago, addressing  also some of the important technical
+issues. However, this was done for continuous time
+observations.  
+
+what is missing in the current paper  are,
+--whether the set of Gaussian basis functions are dense in
+L_2 and how these are chosen,
+--a verification from simulations that the innovations
+process that is generated numerically is indeed an
+orthogonal process or an approximation of it; this is a way
+to check if the numerical simulations work as they should.
+
+More importantly, sever year ago, following V. Benes
+wexamples ork on finite dimensional filters (in 1980), some
+other nonlinear examples were discover	precisely for the
+model used in this paper,
+it will be essential to compare your simulatins to these
+exact filters. 
+
+In my opinion, the above issues are very critical, for the
+paper to be of interest. 
+It is  worth shaping your future work, after reading the
+paper by  N. U. Ahmed on the  same method. 

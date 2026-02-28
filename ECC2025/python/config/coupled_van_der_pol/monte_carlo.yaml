@@ -1,0 +1,20 @@
+x_ranges_fixed:
+- min: -15
+  max: 15
+  num: 100
+- min: -15
+  max: 15
+  num: 100
+- min: -15
+  max: 15
+  num: 100
+- min: -15
+  max: 15
+  num: 100
+# x_ranges_varied:
+#   num_x: 50
+#   range_factor: 2
+n_particles: 5000
+internal_dt: 0.001
+ess_threshold: 0.5
+seed: 0

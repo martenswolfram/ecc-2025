@@ -1,0 +1,8 @@
+uvb_list:
+- N: 6
+  pdf:
+    type: "gaussian"
+    sigma_0: 1
+    mu_0: 1.
+    chi_weight: 1.2
+q_hit: 1

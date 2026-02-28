@@ -1,0 +1,7 @@
+line_profiler==4.2.0
+matplotlib==3.10.3
+numpy==2.2.6
+Pillow==11.2.1
+scipy==1.15.3
+-e /home/wolframmartens/Code/nl_filter/
+-e /home/wolframmartens/Code/pdf_plotter/

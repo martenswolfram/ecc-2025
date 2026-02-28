@@ -1,0 +1,13 @@
+image: texlive/texlive
+
+stages:
+  - build
+
+build_pdf:
+  stage: build
+  script:
+    - pdflatex -interaction=nonstopmode ecc_2025_martens.tex
+    - pdflatex -interaction=nonstopmode ecc_2025_martens.tex  # twee keer voor referenties
+  artifacts:
+    paths:
+      - ecc_2025_martens.pdf

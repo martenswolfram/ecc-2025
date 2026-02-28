@@ -1,0 +1,14 @@
+uvb_list:
+- N: 40
+  pdf:
+    type: "gaussian"
+    sigma_0: 2
+    mu_0: 0
+    chi_weight: 1.
+- N: 40
+  pdf:
+    type: "gaussian"
+    sigma_0: 2
+    mu_0: 0
+    chi_weight: 1.
+q_hit: 1

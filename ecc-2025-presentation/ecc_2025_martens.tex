@@ -1,0 +1,392 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\documentclass[
+	aspectratio=169,
+	10pt
+]{beamer}
+\usefonttheme{serif}
+% \usefonttheme{professionalfonts}
+
+\usepackage{hyperref} 
+\usepackage{svg} 
+\usepackage{animate}
+\usepackage{mathtools} 
+\usepackage{xcolor}
+\usepackage[thicklines]{cancel}
+\usepackage{tikzsymbols}
+% \usepackage[most]{tcolorbox}
+\usepackage[absolute,overlay]{textpos}
+
+
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+
+% \usetheme{default}
+% \useinnertheme{default}
+
+\begin{document}
+
+% \def\skipanim{}
+
+\newcommand{\mathhighlight}[2]{\colorbox{#1}{$\displaystyle#2$}}%
+\newcommand{\animationnonauto}[5]{% path, start, end, fps, timeslinewidth
+\ifdefined\skipanim
+\includegraphics[width=#5\linewidth]{#1#2}
+\else
+\animategraphics[loop,width=#5\linewidth]{#4}{#1}{#2}{#3}
+\fi
+}
+
+\newcommand{\animation}[5]{% path, start, end, fps, timeslinewidth
+\ifdefined\skipanim
+\includegraphics[width=#5\linewidth]{#1#2}
+\else
+\animategraphics[loop,width=#5\linewidth,autoplay]{#4}{#1}{#2}{#3}
+\fi
+}
+\beamertemplatenavigationsymbolsempty
+
+\begin{frame}
+	\begin{center}
+		\Large{\textcolor{Blue}{Bayesian Filtering using Galerkin-Methods\\
+		for Nonlinear Prediction and Measurement Updates
+		}}\\
+		\vspace{20pt}
+		\large{W. Martens, M. Kok, R. Ferrari}\\
+		% \large{Part II: Dirichlet Process Mixture Models}\\
+		\vspace{20pt}
+		\normalsize{ECC 2025}
+	\end{center}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Recursive Bayesian Filtering}
+    \onslide<12>{\begin{tikzpicture}[overlay]
+		\filldraw[fill=pink, draw=none] (3.3,-4.5) rectangle (6,-5.);
+	\end{tikzpicture}}
+    \begin{columns}
+		\column{0.5\linewidth}
+		\begin{itemize}
+			\item Let $p(x, t)$ denote the probability density function (pdf) of a continuous random process $\text{X}_t$ at time $t$.
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.55\linewidth]{figures/sde.pdf}
+			\end{figure}
+			\item<2-> Recursive Bayesian filtering
+			\begin{itemize}
+				\item Prediction step (Dynamics model)
+				\begin{align*}
+					p(x, t_{k}) \xrightarrow{t_k\rightarrow t_{k + 1}} p(x, t_{k+1})
+				\end{align*}
+				\item Update step (Measurement model)
+				\begin{align*}
+					p^-(x, t_{k}) \xrightarrow{y(t_k)} p^+(x, t_{k})
+				\end{align*}
+			\end{itemize}		
+		\end{itemize}
+		\column{0.5\linewidth}
+		\begin{figure}
+			\begin{overprint}
+				\only<2>  {\includegraphics[width=0.7\linewidth]{figures/filtering_empty.pdf}}%
+				\only<3>  {\includegraphics[width=0.7\linewidth]{figures/filtering_0.pdf}}%
+				\only<4>  {\includegraphics[width=0.7\linewidth]{figures/filtering_meas_0.pdf}}%
+				\only<5>  {\includegraphics[width=0.7\linewidth]{figures/filtering_update_0.pdf}}%
+				\only<6>  {\includegraphics[width=0.7\linewidth]{figures/filtering_pred_1.pdf}}%
+				\only<7>  {\includegraphics[width=0.7\linewidth]{figures/filtering_meas_1.pdf}}%
+				\only<8>  {\includegraphics[width=0.7\linewidth]{figures/filtering_update_1.pdf}}%
+				\only<9>  {\includegraphics[width=0.7\linewidth]{figures/filtering_pred_2.pdf}}%
+				\only<10> {\includegraphics[width=0.7\linewidth]{figures/filtering_meas_2.pdf}}%
+				\only<11->{\includegraphics[width=0.7\linewidth]{figures/filtering_update_2.pdf}}%
+				
+				\only<3->{
+				Consecutive prediction and\\
+				measurement updates}
+			\end{overprint}
+		\end{figure}		
+	\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{\alt<1>{\colorbox{pink}{Dynamics model}}
+	{\colorbox{white}{Dynamics model}}}
+	\begin{itemize}
+		\item It\^o-Diffusion process (1D):
+		\begin{align*}
+			\text{d}\text{X}_t &= f(\text{X}_t, t)\text{d}t + g(\text{X}_t, t)\text{d}\text{W}_t.
+		\end{align*}
+		\onslide<2->{\item Fokker-Planck equation (FPE) (1D)
+		\begin{align*}
+			\frac{\partial p(x, t)}{\partial t} = - \frac{\partial}{\partial x} &\left(p(x, t) f(x, t) \right)  + \frac{1}{2}\frac{\partial^2}{\partial x^2} \left( p(x, t) g^2(x, t)\right)
+		\end{align*}}
+		\onslide<3->{\item Prediction
+		\begin{align*}
+			p(x, t_{k}) \xrightarrow{t_k\rightarrow t_{k + 1}} p(x, t_{k+1})
+		\end{align*}}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Recursive Bayesian Filtering}
+    \onslide<2>{\begin{tikzpicture}[overlay]
+		\filldraw[fill=pink, draw=none] (2.9,-6.) rectangle (6.1,-6.5);
+	\end{tikzpicture}}
+    \begin{columns}
+		\column{0.5\linewidth}
+		\begin{itemize}
+			\item Let $p(x, t)$ denote the probability density function (pdf) of a continuous random process $\text{X}_t$ at time $t$.
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.55\linewidth]{figures/sde.pdf}
+			\end{figure}
+			\item Recursive Bayesian filtering
+			\begin{itemize}
+				\item Prediction step (Dynamics model)
+				\begin{align*}
+					p(x, t_{k}) \xrightarrow{t_k\rightarrow t_{k + 1}} p(x, t_{k+1})
+				\end{align*}
+				\item Update step (Measurement model)
+				\begin{align*}
+					p^-(x, t_{k}) \xrightarrow{y(t_k)} p^+(x, t_{k})
+				\end{align*}
+			\end{itemize}		
+		\end{itemize}
+		\column{0.5\linewidth}
+		\begin{figure}
+			\includegraphics[width=0.7\linewidth]{figures/filtering_full.pdf}
+
+			Consecutive prediction and\\
+			measurement updates
+		\end{figure}
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{\alt<1>{\colorbox{pink}{Measurement model}}
+	{\colorbox{white}{Measurement model}}}
+	% \onslide<1>{\begin{tikzpicture}[overlay]
+	% 	\filldraw[fill=pink, draw=none] (1,0.) rectangle (5,-3);
+	% \end{tikzpicture}}
+    \begin{itemize}
+		\item Stochastic measurement model (1D):
+		\begin{align*}
+			\text{Y}_t = h(\text{X}_t, t) + j(\text{X}_t, t)\text{V}_t \quad \rightarrow \quad p(y|\text{X}_t=x).
+		\end{align*}
+		\onslide<2->{\item Bayes' rule:
+			\begin{align*}
+				p(x, t|y) = \frac{p(x, t)p(y|x)}{p(y)}.
+			\end{align*}}
+		\onslide<3->{\item Update step (measurement model)
+			\begin{align*}
+				p^-(x, t) \rightarrow p^+(x, t)
+			\end{align*}}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Approximate solution and Galerkin-method}
+	\begin{columns}
+		\column{0.6\linewidth}
+		\begin{itemize}
+			\item Pdf approximation:
+			\begin{align*}
+				\tilde{p}(t, x) = \sum_{n=0}^Nc_n(t)u_n(x) = \boldsymbol{u}(x)^T\boldsymbol{c}(t).
+			\end{align*}
+			\item<2-> Weak formulation of the FPE (\textit{Galerkin-method}):
+			\begin{align*}
+				\left< v_n(x), R(\tilde{p}(t, x)) \right> &= 0,\quad \forall v_n(x) \in V_N, \\
+				\rightarrow \quad \Aboxed{\dot{\boldsymbol{c}}(t) &= \boldsymbol{H}\boldsymbol{c}(t)}.
+			\end{align*}
+			\item<3-> Similar for measurement update:
+			\begin{align*}
+				\left< v_n(x), \left(\tilde{p}^+(t, x) - p^+(t, x)\right) \right> &= 0,\quad \forall v_n(x) \in V_N, \\
+				\rightarrow \quad \Aboxed{\boldsymbol{c}^+(t) &\propto \boldsymbol{L}(z)\boldsymbol{c}^-(t)}
+			\end{align*}
+		\end{itemize}
+		\column{0.4\linewidth}
+		\centering
+		\begin{figure}
+			\includegraphics[width=1\linewidth]{figures/weighted_pols.pdf}%
+		\end{figure}
+		Finite-dimensional\\
+		trial function basis
+	\end{columns}
+	\begin{center}
+		\only<4->{
+			\vspace{-15pt}
+			\fbox{\colorbox{pink}{Nonlinear, non-Gaussian} \colorbox{yellow}{stochastic\vphantom{,}} problem $\rightarrow$ \colorbox{pink}{Linear\vphantom{,}} \colorbox{yellow}{deterministic\vphantom{,}} problem}%
+			}
+	\end{center}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Results - Nonlinear Coupled Oscillators (4D)}
+	\begin{columns}
+		\column{0.4\linewidth}
+		\begin{itemize}
+			\item 2 Van-der-Pol Oscillators
+			\begin{itemize}
+				\item \alt<2>{\colorbox{pink}{Stochastic force excitation}}
+				{\colorbox{white}{Stochastic force excitation}}
+				\item \alt<3>{\colorbox{pink}{non-linear damping}}
+				{\colorbox{white}{non-linear damping}}
+				\item \alt<4>{\colorbox{pink}{Linear coupling}}
+				{\colorbox{white}{Linear coupling}}
+			\end{itemize}
+			\item 2DOF $\rightarrow$ 4D stochastic system
+		\end{itemize}
+		\column{0.6\linewidth}
+		\begin{align*}
+			&\boldsymbol{f}(\boldsymbol{x}) = \left(
+					\begin{array}{l}
+							x_2\\
+							- \beta x_1
+							+ \alt<3>{\mathhighlight{pink}{\rho(1 - \varepsilon x_1^2) x_2}}
+							{\mathhighlight{white}{\rho(1 - \varepsilon x_1^2) x_2}}
+							+ \alt<4>{\mathhighlight{pink}{\gamma x_3 + \kappa x_4}}
+							{\mathhighlight{white}{\gamma x_3 + \kappa x_4}}\\
+							x_4\\
+							- \beta x_3
+							+ \alt<3>{\mathhighlight{pink}{\rho(1 - \varepsilon x_3^2) x_4}}
+							{\mathhighlight{white}{\rho(1 - \varepsilon x_3^2) x_4}}
+							+ \alt<4>{\mathhighlight{pink}{\gamma x_1 + \kappa x_2}}
+							{\mathhighlight{white}{\gamma x_1 + \kappa x_2}}
+					\end{array}
+			\right)\\
+			&\alt<2>{\mathhighlight{pink}{\boldsymbol{B}(\boldsymbol{x}) = \text{diag}\left(0, \sigma^2, 0, \sigma^2\right)}}
+			{\mathhighlight{white}{\boldsymbol{B}(\boldsymbol{x}) = \text{diag}\left(0, \sigma^2, 0, \sigma^2\right)}}
+			% \alt<2>{\mathhighlight{pink}{\boldsymbol{B}(\boldsymbol{x}) =& \text{diag}\left(0, \sigma^2, 0, \sigma^2\right)}}
+			% {\mathhighlight{white}{\boldsymbol{B}(\boldsymbol{x}) =& \text{diag}\left(0, \sigma^2, 0, \sigma^2\right)}},
+			\label{eq:4D_example}
+		\end{align*}
+	\end{columns}
+	\centering
+	\begin{minipage}{0.4\linewidth}
+		\begin{figure}
+			\centering
+			\only<1>{\includegraphics[width=1\linewidth]{figures/vanderpol_osc_0.pdf}}%
+			\only<2>{\includegraphics[width=1\linewidth]{figures/vanderpol_osc_1.pdf}}%
+			\only<3>{\includegraphics[width=1\linewidth]{figures/vanderpol_osc_2.pdf}}%
+			\only<4>{\includegraphics[width=1\linewidth]{figures/vanderpol_osc_3.pdf}}%
+		\end{figure}
+	\end{minipage}	
+\end{frame}
+
+\begin{frame}
+	\frametitle{Results - Nonlinear Coupled Oscillators (4D)}
+	\begin{itemize}
+		\item Limit cycle behavior $\rightarrow$ non-Gaussian 4D-pdfs
+		\item Marginal pdfs ($t\rightarrow \infty$):
+		\begin{figure}
+			\centering
+			\includegraphics[width=1\linewidth]{figures/coupled_van_der_pol_final.png}%
+		\end{figure}
+		\item \href{run:figures/coupled_van_der_pol.gif}{\texttt{Link to GIF}}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Results - Nonlinear Coupled Oscillators (4D)}
+	\begin{itemize}
+		\item Gaussian measurements of the \textit{second oscillator}'s displacement $x_3$
+		\item Consider marginal pdf of the \textit{first oscillator}'s displacement $x_1$
+		\item Bootstrap particle filter used as reference 
+	\end{itemize}
+	\vspace{10pt}
+	\begin{columns}
+		\column{0.4\linewidth}
+		\centering
+		\begin{figure}
+			\includegraphics[width=0.8\linewidth]{figures/coupled_van_der_pol_wo_meas.pdf}%
+		\end{figure}
+		Without measurements
+		\column{0.4\linewidth}
+		\centering
+		\begin{figure}
+			\includegraphics[width=0.8\linewidth]{figures/coupled_van_der_pol_w_meas.pdf}%
+		\end{figure}
+		With $x_3$-measurements
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Planar localization with range measurements}
+		\begin{columns}
+			\column{0.55\linewidth}
+			\begin{center}
+				\begin{figure}
+					\centering
+					\only<1>{\includegraphics[width=1\linewidth]{figures/moving_sensor_0.pdf}}%
+					\only<2>{\includegraphics[width=1\linewidth]{figures/moving_sensor_1.pdf}}%
+					\only<3>{\includegraphics[width=1\linewidth]{figures/moving_sensor_2.pdf}}%
+					\only<4>{\includegraphics[width=1\linewidth]{figures/moving_sensor_3.pdf}}%		
+					
+					Top-down view
+				\end{figure}
+			\end{center}
+			\column{0.45\linewidth}
+			\begin{center}
+				\begin{figure}
+					\centering
+					\only<1>{\includegraphics[width=1\linewidth]{figures/distance_measurement_moving_0_cairo.pdf}}%
+					\only<2>{\includegraphics[width=1\linewidth]{figures/distance_measurement_moving_1_cairo.pdf}}%
+					\only<3>{\includegraphics[width=1\linewidth]{figures/distance_measurement_moving_2_cairo.pdf}}%
+					\only<4>{\includegraphics[width=1\linewidth]{figures/distance_measurement_moving_3_cairo.pdf}}%			
+					
+					Joint posterior pdf
+				\end{figure}
+			\end{center}		
+		\end{columns}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{Particle degeneracy}
+	\begin{columns}
+		\column{0.45\linewidth}
+		\begin{itemize}
+			\item Repeated measurements from fixed sensor location (0, 0) $\rightarrow$ particle degeneracy.
+			\item Increasing the number of particles alleviates this issue, but does not resolve it.
+			\item Various PF solutions exist to overcome this issue, but at the price of additional complexity
+		\end{itemize}
+		\begin{center}
+			\begin{figure}
+				\includegraphics[width=0.5\linewidth]{figures/azimuth_tvd.pdf}
+			\end{figure}
+		\end{center}
+		\column{0.55\linewidth}
+		\begin{center}
+			\begin{figure}
+				\includegraphics[width=0.9\linewidth]{figures/particle_degeneracy.png}
+			\end{figure}
+
+			Joint pdfs $p(x, y)$ at $t = 4000s$
+		\end{center}
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Future work}
+	\begin{itemize}
+		\item Comparison with advanced PF methods
+		\item Application scenarios
+		\begin{itemize}
+			\item More realistic applications
+			\item Higher system dimensions $D > 4$
+		\end{itemize}
+		\item Adaptive Galerkin-methods
+		\begin{itemize}
+			\item Variable basis functions $\boldsymbol{u}(x) \rightarrow \boldsymbol{u}(t, x)$
+			\item Adapt solution to current pdf estimate
+		\end{itemize}
+		\item Rigorous analysis of convergence and spectral properties
+		\begin{itemize}
+			\item Stability of dynamics matrix
+			\item Effect of numerical integration in measurement updates
+		\end{itemize}
+		
+	\end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------------------------------
+
+\end{document} 

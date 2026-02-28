@@ -1,0 +1,7 @@
+x_ranges_varied:
+  num_x: 20
+  range_factor: 1
+n_particles: 1000
+internal_dt: 0.001
+ess_threshold: 0.5
+seed: 0

@@ -1,0 +1,29 @@
+subplot_shape: [1, 1]
+subplot_configs:
+- states: [0]
+  p_lim: [0, 1]
+  x_lim:
+  - [-10, 10]
+  pdfs: ['stat', 'gal', 'pf', 'sensor1lh', '0']
+  not_a_pdf: ['sensor1lh']
+  pos: [1, 1]
+  legend: True
+plot_attrs:
+  stat:
+    color: 'blue'
+  gal:
+    color: 'red'
+  pf:
+    color: 'magenta'
+  sensor1lh:
+    color: 'green'
+  sensor2lh:
+    color: 'green'
+  '0':
+    color: 'cyan'
+figsize: [3, 2.]
+# save_pngs:
+#   location: 'generated_data/example1d/pngs/'
+#   dpi: 200
+
+    

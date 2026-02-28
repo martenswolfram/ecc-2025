@@ -1,0 +1,34 @@
+subplot_shape: [1, 1]
+subplot_configs:
+# - states: [0]
+#   pdfs: ['gal', 'pf', 'df']
+#   pos: [1, 1]
+- states: [0, 1]
+  # p_lim: [0, 0.03]
+  pdfs: ['gal', 'pf', 'df']
+  plot_type: "wireframe_occlusion"
+  azim: -45
+  elev: 30
+  # pdfs: ['pf']
+  pos: [1, 1]
+  linewidth: 0.5
+  particle_size_factor: 3 
+plot_attrs:
+  gal:
+    color: 'green'
+    alpha: 0.5
+    linewidth: 0.5
+  pf:
+    color: 'red'
+    alpha: 0.5
+    linewidth: 0.5
+  df:
+    color: 'blue'
+    alpha: 0.5
+    linewidth: 0.5
+figsize: [4, 4]
+# save_pngs:
+#   location: 'python/generated_data/distance_measurement_static_demo/pngs/'
+#   dpi: 200
+save_pdfs:
+  location: 'python/generated_data/distance_measurement_static_demo/pdfs/'
